@@ -19,7 +19,7 @@ def secure_archive(file_name: str, action: str = "r",
             return (False, "Error: 'action' must be "
                            "'r'/0 (read) or 'w'/1 (write)")
 
-    except Exception as error:
+    except OSError as error:
         return (False, str(error))
 
 
@@ -31,7 +31,7 @@ if __name__ == "__main__":
     print()
 
     print("Using 'secure_archive' to read from an inaccessible file:")
-    print(secure_archive('/etc/master.passwd', 'r', 'mm'))
+    print(secure_archive('/etc/shadow', 'r', 'mm'))
     print()
 
     print("Using 'secure_archive' to read from a regular file:")
@@ -40,4 +40,7 @@ if __name__ == "__main__":
 
     print("Using 'secure_archive' to write previous content to a new file:")
     ok, previous_content = secure_archive('archive_sample.txt')
-    print(secure_archive('archive_copy.txt', 'w', previous_content))
+    if ok:
+        print(secure_archive('archive_copy.txt', 'w', previous_content))
+    else:
+        print(f"Skipping write, read failed: {previous_content}")
